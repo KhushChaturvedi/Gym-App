@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Access</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============ RESET ============ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============ BODY ============ */
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #111 0%, #050505 60%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            color: #f1f1f1;
+        }
+
+        /* ============ CARD ============ */
+        .access-box {
+            width: 100%;
+            max-width: 430px;
+            background: #0e0e0e;
+            border: 1px solid #1f1f1f;
+            padding: 46px 38px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.65);
+        }
+
+        .access-box h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .access-box .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #9a9a9a;
+            margin-bottom: 30px;
+            letter-spacing: 0.4px;
+        }
+
+        /* ============ INPUTS ============ */
+        .access-box input {
+            width: 100%;
+            padding: 15px 12px;
+            margin-bottom: 20px;
+            background: #070707;
+            border: 1px solid #2a2a2a;
+            color: #f1f1f1;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .access-box input::placeholder {
+            color: #777;
+            letter-spacing: 0.4px;
+        }
+
+        .access-box input:focus {
+            border-color: #16a34a;
+        }
+
+        /* ============ BUTTON ============ */
+        .access-box button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #14532d, #166534);
+            border: none;
+            color: #eaffea;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .access-box button:hover {
+            background: #16a34a;
+            color: #000;
+        }
+
+        /* ============ RESULT / ERROR ============ */
+        #result {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #ff4d4d;
+            text-align: center;
+            min-height: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="access-box">
+        <h2>MEMBER ACCESS</h2>
+        <p class="subtitle">Authorized members only</p>
+
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="loginUser()">Continue</button>
+
+        <p id="result"></p>
+    </div>
+
+    <!-- ============ SCRIPT (UNCHANGED) ============ -->
+    <script>
+        function loginUser(){
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            fetch("http://127.0.0.1:8000/api/login/" , {
+                method : "POST",
+                headers:{
+                    "Content-Type" : "application/json"
+                },
+                body : JSON.stringify({
+                    username : username,
+                    password : password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.token){
+                    localStorage.setItem("token",data.token);
+                    window.location.href = "profile.html";
+                }
+                else{
+                    document.getElementById("result").innerText = data.error;
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>

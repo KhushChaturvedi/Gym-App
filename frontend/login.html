@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============ RESET ============ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============ BODY ============ */
+        body {
+            min-height: 100vh;
+            background: #0b0b0b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            color: #f1f1f1;
+        }
+
+        /* ============ LOGIN CARD ============ */
+        .login-box {
+            width: 100%;
+            max-width: 420px;
+            background: #111;
+            border: 1px solid #1f1f1f;
+            padding: 40px 35px;
+        }
+
+        .login-box h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 36px;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* ============ INPUTS ============ */
+        .login-box input {
+            width: 100%;
+            padding: 14px 12px;
+            margin-bottom: 18px;
+            background: #0b0b0b;
+            border: 1px solid #2a2a2a;
+            color: #f1f1f1;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .login-box input::placeholder {
+            color: #777;
+        }
+
+        .login-box input:focus {
+            border-color: #16a34a;
+        }
+
+        /* ============ BUTTON ============ */
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            background: #14532d;
+            border: none;
+            color: #e5ffe5;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .login-box button:hover {
+            background: #16a34a;
+            color: #000;
+        }
+
+        /* ============ RESULT / ERROR ============ */
+        #result {
+            margin-top: 18px;
+            font-size: 14px;
+            color: #ff4d4d;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+        <h2>MEMBER LOGIN</h2>
+
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="loginUser()">Login</button>
+
+        <p id="result"></p>
+    </div>
+
+    <!-- ============ SCRIPT (UNCHANGED) ============ -->
+    <script>
+        function loginUser(){
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            fetch("http://127.0.0.1:8000/api/login/" , {
+                method : "POST",
+                headers:{
+                    "Content-Type" : "application/json"
+                },
+                body : JSON.stringify({
+                    username : username,
+                    password : password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.token){
+                    localStorage.setItem("token",data.token);
+                    window.location.href = "profile.html";
+                }
+                else{
+                    document.getElementById("result").innerText = data.error;
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>

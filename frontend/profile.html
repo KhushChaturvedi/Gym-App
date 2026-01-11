@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============ RESET ============ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============ BODY ============ */
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #111 0%, #050505 65%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            color: #f1f1f1;
+        }
+
+        /* ============ PROFILE CARD ============ */
+        .profile-box {
+            width: 100%;
+            max-width: 460px;
+            background: #0e0e0e;
+            border: 1px solid #1f1f1f;
+            padding: 42px 38px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.6);
+        }
+
+        .profile-box h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            letter-spacing: 4px;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        /* ============ INPUTS & SELECT ============ */
+        .profile-box input,
+        .profile-box select {
+            width: 100%;
+            padding: 15px 12px;
+            margin-bottom: 20px;
+            background: #070707;
+            border: 1px solid #2a2a2a;
+            color: #f1f1f1;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .profile-box input::placeholder {
+            color: #777;
+            letter-spacing: 0.4px;
+        }
+
+        .profile-box select {
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .profile-box input:focus,
+        .profile-box select:focus {
+            border-color: #16a34a;
+        }
+
+        /* ============ BUTTONS ============ */
+        .btn-group {
+            display: flex;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #14532d, #166534);
+            border: none;
+            color: #eaffea;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            background: #16a34a;
+            color: #000;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: 1px solid #2a2a2a;
+            color: #f1f1f1;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f1f1;
+            color: #000;
+        }
+
+        /* ============ RESULT ============ */
+        #result {
+            margin-top: 22px;
+            font-size: 14px;
+            text-align: center;
+            min-height: 18px;
+            color: #a3ffa3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-box">
+        <h2>ATHLETE PROFILE</h2>
+
+        <input type="number" id="height" placeholder="Height (cm)">
+        <input type="number" id="weight" placeholder="Weight (kg)">
+
+        <select id="goal">
+            <option value="">Select Goal</option>
+            <option value="bulk">Bulking</option>
+            <option value="cut">Cutting</option>
+            <option value="maintain">Maintenance</option>
+            <option value="strength">Strength</option>
+        </select>
+
+        <div class="btn-group">
+            <button class="btn-primary" onclick="updateProfile()">Save Profile</button>
+            <button class="btn-secondary" onclick="gotoworkout()">Workout Plan</button>
+        </div>
+
+        <p id="result"></p>
+    </div>
+
+    <!-- ============ SCRIPT (LOGIC FIXED, FLOW UNCHANGED) ============ -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            loadprofile();
+        });
+
+        function loadprofile(){
+            fetch("http://127.0.0.1:8000/api/profile/", {
+                method: "GET",
+                headers: {
+                    "Authorization": localStorage.getItem("token")
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById("result").innerText = data.error;
+                    return;
+                }
+                document.getElementById("height").value = data.height_cm || "";
+                document.getElementById("weight").value = data.weight_kg || "";
+                document.getElementById("goal").value = data.goal || "";
+            });
+        }
+
+        function updateProfile(){
+            const height = document.getElementById("height").value;
+            const weight = document.getElementById("weight").value;
+            const goal = document.getElementById("goal").value;
+
+            fetch("http://127.0.0.1:8000/api/profile/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": localStorage.getItem("token")
+                },
+                body: JSON.stringify({
+                    height_cm: height,
+                    weight_kg: weight,
+                    goal: goal
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("result").innerText = data.message || data.error;
+            });
+        }
+
+        function gotoworkout(){
+            window.location.href = "workout.html";
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0b0b;
+            color: #f1f1f1;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        .header {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1f1f1f;
+        }
+
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 42px;
+            letter-spacing: 4px;
+        }
+
+        button {
+            background: transparent;
+            color: #f1f1f1;
+            border: 1px solid #2a2a2a;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        button:hover {
+            background: #f1f1f1;
+            color: #000;
+        }
+
+        .action {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .primary-btn {
+            background: #14532d;
+            color: #e5ffe5;
+            border: none;
+        }
+
+        .primary-btn:hover {
+            background: #16a34a;
+            color: #000;
+        }
+
+        .day-buttons {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+        }
+
+        .workout-container {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 0 20px 60px;
+        }
+
+        .exercise-card {
+            background: #0f0f0f;
+            border: 1px solid #1f1f1f;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .exercise-card p:first-child {
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .muted {
+            color: #9a9a9a;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>MY WORKOUT</h1>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="action">
+        <button class="primary-btn" onclick="getmyWorkout()">Get My Workout</button>
+    </div>
+
+    <div id="day-buttons" class="day-buttons">
+        <button onclick="showDay('push')">Push</button>
+        <button onclick="showDay('pull')">Pull</button>
+        <button onclick="showDay('legs')">Legs</button>
+        <button onclick="showDay('chest_back')">Chest & Back</button>
+        <button onclick="showDay('shoulder_arms')">Shoulders & Arms</button>
+    </div>
+
+    <div id="workout-data" class="workout-container"></div>
+
+    <script>
+        let workoutPlan = [];
+
+        function getmyWorkout() {
+            fetch("http://127.0.0.1:8000/api/workout-plan/", {
+                method: "GET",
+                headers: {
+                    "Authorization": localStorage.getItem("token")
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data)) {
+                    workoutPlan = data;
+                } else if (data.workout_plan) {
+                    workoutPlan = data.workout_plan;
+                } else {
+                    alert("Workout data not received");
+                    return;
+                }
+
+                document.getElementById("day-buttons").style.display = "grid";
+            })
+            .catch(() => alert("Server error"));
+        }
+
+        function showDay(dayType) {
+            const container = document.getElementById("workout-data");
+            container.innerHTML = "";
+
+            const filtered = workoutPlan.filter(ex => ex.day === dayType);
+
+            if (!filtered.length) {
+                container.innerHTML = "<p>No workout available.</p>";
+                return;
+            }
+
+            filtered.forEach((ex, i) => {
+                const div = document.createElement("div");
+                div.className = "exercise-card";
+                div.innerHTML = `
+                    <p>${i + 1}. ${ex.name}</p>
+                    <p class="muted">${ex.muscle}</p>
+                    <p>${ex.sets} sets × ${ex.reps} reps</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function logout() {
+            fetch("http://127.0.0.1:8000/api/logout/", { method: "POST" })
+            .then(() => window.location.href = "login.html");
+        }
+    </script>
+
+</body>
+</html>
